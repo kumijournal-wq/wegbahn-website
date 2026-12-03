@@ -1,0 +1,16 @@
+/* Only numerals use this face. Keep the existing Japanese and Latin text styles. */
+@font-face {
+  font-family: WegbahnMinchoDigits;
+  src: local("HiraMinProN-W3"), local("YuMincho-Regular"),
+       url("assets/noto-serif-jp-500.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0030-0039, U+FF10-FF19;
+}
+body, input, textarea, select, button {
+  font-family: WegbahnMinchoDigits, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+body:has(#person), body:has(#person) :is(input,textarea,select,button) {
+  font-family: WegbahnMinchoDigits, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}

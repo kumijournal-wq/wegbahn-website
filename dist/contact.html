@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="form-action 'none'; connect-src 'none'; base-uri 'none'">
+<title>ご相談・お問い合わせ｜合同会社Wegbahn</title>
+<link rel="stylesheet" href="contact.css">
+<script src="contact.js" defer></script>
+<link rel="stylesheet" href="numerals.css">
+</head>
+<body>
+<header><a href="index.html"><img src="assets/logo-320.png" width="320" height="144" alt="Wegbahn ホーム"></a><a href="index.html#contact">ホームに戻る</a></header>
+<main>
+<div class="intro"><p class="label" lang="en">CONTACT</p><h1>ご相談・お問い合わせ</h1>
+<p>日々の仕事で手間がかかっていることや、これから取り組みたいことをお聞かせください。</p>
+<p class="notice"><strong>現在は下書きのみ作成できます。</strong><br>内容を確認し、コピーしてお手元に残せます。このページからWegbahnへの送信はできません。</p>
+<details id="privacy"><summary>個人情報の取り扱い</summary><p>入力内容はこの画面で下書きを作るために使います。合同会社Wegbahnのサーバーには送信・保存されません。コピーすると、端末のクリップボードに個人情報を含む文章が入ります。貼り付け先をご確認ください。</p></details></div>
+<div>
+<noscript>下書きの作成にはJavaScriptを有効にしてください。</noscript>
+<form autocomplete="off" method="post">
+<fieldset disabled>
+<legend>「任意」以外はすべてご入力ください。</legend>
+<label for="company">会社名・屋号 <small>任意</small></label><input id="company" maxlength="120" autocomplete="organization">
+<label for="person">お名前</label><input id="person" maxlength="100" required autocomplete="name">
+<label for="email">メールアドレス</label><input type="email" id="email" maxlength="254" required autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="メールアドレスをドメイン名まで入力してください">
+<label for="topic">ご相談の分野</label><div class="select"><select id="topic" required><option value="">選択してください</option><option>システム開発</option><option>アプリ開発</option><option>業務改善</option><option>AI導入支援</option><option>SNS運用</option><option>その他・未定</option></select></div>
+<label for="message">ご相談内容</label><small id="hint">機密情報やパスワードは入力しないでください。</small>
+<textarea id="message" rows="6" maxlength="3000" required aria-describedby="hint"></textarea>
+<input hidden id="website" tabindex="-1" autocomplete="off">
+<label class="consent"><input type="checkbox" required>個人情報の取り扱いを確認し、同意します</label>
+<button>下書きを確認する</button>
+</fieldset>
+</form>
+<section hidden aria-labelledby="review"><h2 id="review" tabindex="-1">下書きの確認</h2><p>内容をコピーしてご利用ください。Wegbahnには送信されません。</p>
+<textarea id="draft" aria-label="ご相談の下書き" readonly rows="13"></textarea>
+<button type="button" id="copy">下書きをコピーする</button>
+<p role="status"></p><button type="button" id="edit">入力に戻る</button>
+</section>
+</div>
+</main>
+<footer>合同会社Wegbahn <a href="index.html#contact">ホームに戻る</a></footer>
+</body>
+</html>
