@@ -19,6 +19,7 @@ groups={'':('/works','すべて'),'system':('/works-system','システム・ア�
 data=json.loads((src/'works.json').read_text())
 items=data['items']
 assert all(re.fullmatch('[a-z0-9-]+',w['slug']) and w['group'] in groups and w['group'] for w in items)
+files += ['assets/film-'+w['slug']+'.'+ext for w in items if w.get('film') for ext in ('mp4','webp')]
 routes=[v[0] for v in groups.values()]+['/projects/'+w['slug'] for w in items]
 assert len(routes)==len(set(routes))
 allowed=set(files+[r[1:]+'.html' for r in routes]+['404.html','_headers','robots.txt']+(['sitemap.xml'] if live else []))
@@ -53,9 +54,21 @@ def page(path,title,description,body):
 def link(w):
     return '/projects/'+w['slug']
 
+def player(w):
+    if not w.get('film'):
+        return w['art']
+    f=w['film']
+    src='/assets/film-'+w['slug']
+    label=esc(f['kind'])
+    return f"""<figure class="film"><div class="filmhead"><strong>{label}</strong>約{f['seconds']}秒　音声なし</div><video controls playsinline preload="none" poster="{src}.webp" aria-label="{esc(w['title'])}の{label}" aria-describedby="filmtext" class="{'portrait' if w['slug']=='chat' else 'landscape'}" src="{src}.mp4"></video><figcaption id="filmtext">{esc(f['caption'])} <a href="{src}.mp4">動画だけを開く ↗</a></figcaption></figure>"""
+
 def card(w):
-    action='詳しく読む →'
-    return f"""<article><a class="case-link" href="{link(w)}">{w['art']}<div><small>{esc(w['label'])}</small><h3>{esc(w['title'])}</h3><p>{esc(w['intro'])}</p><b>{action}</b></div></a></article>"""
+    f=w.get('film')
+    action=esc(f['kind'])+'の動画と詳細を見る →' if f else '詳しく読む →'
+    art=w['art']
+    if f and f['kind']!='再現デモ' and w['slug']!='chat':
+        art=f"""<img loading="lazy" src="/assets/film-{w['slug']}.webp" alt="">"""
+    return f"""<article><a class="case-link" href="{link(w)}">{art}<div><small>{esc(w['label'])}</small><h3>{esc(w['title'])}</h3><p>{esc(w['intro'])}</p><b>{action}</b></div></a></article>"""
 
 feature=next(w for w in items if w['slug']==data['featured'])
 assert home.read_text().count('<!-- featured-work -->')==1
@@ -76,6 +89,6 @@ for w in items:
     titles=('研究の問い','試したこと','検証のポイント') if w['group']=='research' else ('背景と課題','制作したもの','使い方と工夫')
     story=''.join(f'<section><h2>{name}</h2><p>{esc(w[field])}</p></section>' for name,field in zip(titles,('challenge','approach','outcome')))
     extra={'woof':'<a href="https://dogs.wegbahn.com/">woofを開く ↗</a>','corporate':'<a href="/#services">事業内容を見る →</a>'}.get(w['slug'],'')
-    page(link(w),w['title'],w['intro'],f"""<div class="storypage"><a href="{path}">← {label}</a><small>{esc(w['label'])}</small><h1>{esc(w['title'])}</h1><p>{esc(w['intro'])}</p>{w['art']}{story}{extra}<p><a href="{path}">{label}の一覧へ →</a></p></div>""")
+    page(link(w),w['title'],w['intro'],f"""<div class="storypage"><a href="{path}">← {label}</a><small>{esc(w['label'])}</small><h1>{esc(w['title'])}</h1><p>{esc(w['intro'])}</p>{player(w)}{story}{extra}<p><a href="{path}">{label}の一覧へ →</a></p></div>""")
 if live:
     (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{origin}{path}</loc></url>' for path in ['/']+routes)+'</urlset>\n')

@@ -129,3 +129,12 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 .storypage p{line-height:2.15}
 .storypage>p:last-child{margin-top:2rem}
 @media(max-width:740px){.spot .case-link{display:block}.filters a{padding:.4rem .8rem}.crumb{gap:.6rem}.catalogue .portfolio{margin-top:2rem}}
+.film{margin:2.4rem 0}
+.filmhead{display:flex;align-items:center;gap:1rem;font-size:.88rem;margin-bottom:.85rem}
+.filmhead strong{background:var(--ink);color:var(--paper);font-weight:400;padding:.15rem .8rem}
+.film video{display:block;width:100%;height:auto;max-height:74svh;background:#141414;object-fit:contain}
+.film .landscape{aspect-ratio:1.6}
+.film .portrait{aspect-ratio:780/1688;max-width:360px;margin:auto}
+.film figcaption{margin-top:1rem;font-size:.94rem}
+.film figcaption a{display:inline-block;margin-left:.4em}
+.portfolio .case-link img,.spot .case-link img{filter:none;object-position:top}

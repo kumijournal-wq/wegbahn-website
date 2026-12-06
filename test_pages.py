@@ -49,6 +49,13 @@ with tempfile.TemporaryDirectory() as tmp:
      assert t.locator('.case-link').count()>=2 and 'WegOne' in t.inner_text('main')
     if route.startswith('/projects/'):
      assert t.locator('.storypage section').count()==3
+     video=t.locator('video')
+     if video.count():
+      assert video.evaluate('(v)=>v.controls && !v.autoplay && !!v.poster')
+      if w==390:
+       video.evaluate('v=>v.play()')
+       t.wait_for_function('document.querySelector("video").currentTime>0.05')
+       assert video.evaluate('v=>v.videoWidth>0')
    t.goto('http://127.0.0.1:%s/'%server.server_port)
    t.click('text=Clay');assert 'clay' in t.locator('.art .on').get_attribute('src')
    t.click('text=Silk');t.click('text=Wood')
