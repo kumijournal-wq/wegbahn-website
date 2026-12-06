@@ -81,3 +81,11 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 #top{min-height:360px}header{padding-block:10px}.logo{width:90px}.headline{top:51%}.headline p{margin-top:7px}.bar{bottom:1%}h1{font-size:clamp(21px,3.5vw,33px)}
 .open nav{max-height:calc(100svh - 64px);overflow:auto}
 }
+
+.portfolio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5vw;margin:3rem 0}
+.portfolio img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:1.4rem}
+.portfolio h3{font:normal clamp(2rem,4vw,4rem)/1.2 Georgia;margin:.65rem 0}
+.portfolio p{max-width:36em;margin:1rem 0}
+.portfolio article>a:last-child,.allworks,.workback{text-decoration:underline;text-underline-offset:.4em}
+.portfolio small{letter-spacing:.04em}
+@media(max-width:740px){.portfolio{grid-template-columns:1fr;gap:3rem}}
