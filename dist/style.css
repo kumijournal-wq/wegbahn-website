@@ -138,3 +138,14 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 .film figcaption{margin-top:1rem;font-size:.94rem}
 .film figcaption a{display:inline-block;margin-left:.4em}
 .portfolio .case-link img,.spot .case-link img{filter:none;object-position:top}
+
+
+/* Live products are actionable; case studies remain informational. */
+.public-tools{padding:1.4rem 0 1.6rem;margin:1.5rem 0 2rem;border-block:1px solid var(--rule)}
+.public-tools h2{font:400 clamp(1.22rem,2.2vw,1.65rem)/1.55 var(--serif);margin:0}
+.public-tools p{margin:.4rem 0 .85rem}
+.public-tools ul{display:flex;flex-wrap:wrap;gap:.6rem 1rem;list-style:none;padding:0;margin:0}
+.public-tools .service-action,.portfolio .service-action,.spot .service-action,.storypage .service-action{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .85rem;margin:.25rem 0 .7rem;border:1px solid currentColor;text-decoration:none;text-underline-offset:.25em;line-height:1.45;font-weight:500}
+.service-action:hover,.service-action:focus-visible{text-decoration:underline}
+.service-badge{display:inline-block;margin-inline-start:.55rem;padding:.12rem .42rem;border:1px solid var(--rule);white-space:nowrap;font-size:.75em}
+.storypage .service-note{font-size:.88rem;margin:0 0 1.1rem}

@@ -18,13 +18,26 @@ with tempfile.TemporaryDirectory() as tmp:
   archive=(out/'works.html').read_text()
   assert archive.count('<article>')>=12 and 'AI研究' in archive and 'WegOne' in archive
   assert ('noindex' in archive)==(not live)
+  assert not list(out.rglob('*.mp4'))
+  assert not list(out.glob('assets/film-*'))
+  for file in out.rglob('*.html'):
+   html=file.read_text()
+   assert '<video' not in html and '.mp4' not in html, file
+  live_links=('https://site-signal-127.onrender.com/','https://dogs.wegbahn.com/')
+  for link in live_links:
+   assert link in archive and link in s
+  assert live_links[0] in (out/'projects/site-signal.html').read_text()
+  assert live_links[1] in (out/'projects/woof.html').read_text()
+  assert 'class="service-action"' not in (out/'projects/wegone.html').read_text()
+  assert '侵入テスト' in (out/'projects/site-signal.html').read_text()
   if live: ElementTree.parse(out/'sitemap.xml')
   assert 'noindex' in (out/'contact.html').read_text() and (out/'404.html').exists()
  class Quiet(http.server.SimpleHTTPRequestHandler):
   def log_message(self,*args): pass
  with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(out))) as server,sync_playwright() as p:
   threading.Thread(target=server.serve_forever,daemon=True).start()
-  b=p.chromium.launch(channel='chrome')
+  browser_path=os.getenv('CHROMIUM_EXECUTABLE')
+  b=p.chromium.launch(**({'executable_path':browser_path} if browser_path else {'channel':'chrome'}))
   errors=[]
   for w,h in [(320,568),(390,844),(768,1024),(1440,900)]:
    t=b.new_page(viewport=dict(width=w,height=h),reduced_motion='reduce')
@@ -49,13 +62,13 @@ with tempfile.TemporaryDirectory() as tmp:
      assert t.locator('.case-link').count()>=2 and 'WegOne' in t.inner_text('main')
     if route.startswith('/projects/'):
      assert t.locator('.storypage section').count()==3
-     video=t.locator('video')
-     if video.count():
-      assert video.evaluate('(v)=>v.controls && !v.autoplay && !!v.poster')
-      if w==390:
-       video.evaluate('v=>v.play()')
-       t.wait_for_function('document.querySelector("video").currentTime>0.05')
-       assert video.evaluate('v=>v.videoWidth>0')
+     assert t.locator('video').count()==0
+     control=t.locator('.storypage .service-action')
+     if route in ('/projects/woof','/projects/site-signal'):
+      assert control.is_visible()
+      assert control.get_attribute('href') in live_links
+     else:
+      assert not control.count()
    t.goto('http://127.0.0.1:%s/'%server.server_port)
    t.click('text=Clay');assert 'clay' in t.locator('.art .on').get_attribute('src')
    t.click('text=Silk');t.click('text=Wood')

@@ -19,7 +19,6 @@ groups={'':('/works','すべて'),'system':('/works-system','システム・ア�
 data=json.loads((src/'works.json').read_text())
 items=data['items']
 assert all(re.fullmatch('[a-z0-9-]+',w['slug']) and w['group'] in groups and w['group'] for w in items)
-files += ['assets/film-'+w['slug']+'.'+ext for w in items if w.get('film') for ext in ('mp4','webp')]
 routes=[v[0] for v in groups.values()]+['/projects/'+w['slug'] for w in items]
 assert len(routes)==len(set(routes))
 allowed=set(files+[r[1:]+'.html' for r in routes]+['404.html','_headers','robots.txt']+(['sitemap.xml'] if live else []))
@@ -54,25 +53,31 @@ def page(path,title,description,body):
 def link(w):
     return '/projects/'+w['slug']
 
-def player(w):
-    if not w.get('film'):
-        return w['art']
-    f=w['film']
-    src='/assets/film-'+w['slug']
-    label=esc(f['kind'])
-    return f"""<figure class="film"><div class="filmhead"><strong>{label}</strong>約{f['seconds']}秒　音声なし</div><video controls playsinline preload="none" poster="{src}.webp" aria-label="{esc(w['title'])}の{label}" aria-describedby="filmtext" class="{'portrait' if w['slug']=='chat' else 'landscape'}" src="{src}.mp4"></video><figcaption id="filmtext">{esc(f['caption'])} <a href="{src}.mp4">動画だけを開く ↗</a></figcaption></figure>"""
+public_services={
+    'site-signal': ('https://site-signal-127.onrender.com/', 'セキュリティ設定を診断する'),
+    'woof': ('https://dogs.wegbahn.com/', 'お出かけマップを使う'),
+}
+assert set(public_services) <= {w['slug'] for w in items}
+
+def service_link(w):
+    service=public_services.get(w['slug'])
+    if not service:
+        return ''
+    url,label=service
+    return f'<a class="service-action" href="{esc(url)}">{esc(label)} ↗</a>'
+
+def public_block():
+    options=''.join(f'<li>{service_link({"slug": slug})}</li>' for slug in public_services)
+    return f'<section class="public-tools" aria-labelledby="public-tools-title"><h2 id="public-tools-title">公開中のサービス</h2><p>実際に使えるWebサービスはこちらから。</p><ul>{options}</ul></section>'
 
 def card(w):
-    f=w.get('film')
-    action=esc(f['kind'])+'の動画と詳細を見る →' if f else '詳しく読む →'
-    art=w['art']
-    if f and f['kind']!='再現デモ' and w['slug']!='chat':
-        art=f"""<img loading="lazy" src="/assets/film-{w['slug']}.webp" alt="">"""
-    return f"""<article><a class="case-link" href="{link(w)}">{art}<div><small>{esc(w['label'])}</small><h3>{esc(w['title'])}</h3><p>{esc(w['intro'])}</p><b>{action}</b></div></a></article>"""
+    action=service_link(w)
+    badge='<span class="service-badge">公開中</span>' if action else ''
+    return f"""<article><a class="case-link" href="{link(w)}">{w['art']}<div><small>{esc(w['label'])}{badge}</small><h3>{esc(w['title'])}</h3><p>{esc(w['intro'])}</p><b>制作内容を見る →</b></div></a>{action}</article>"""
 
 feature=next(w for w in items if w['slug']==data['featured'])
 assert home.read_text().count('<!-- featured-work -->')==1
-home.write_text(home.read_text().replace('<!-- featured-work -->','<div class="spot">'+card(feature)+'</div><div class="moreworks"><a href="/works">事業別に実績を見る →</a><a href="/ai-research">AI研究を見る →</a></div>'))
+home.write_text(home.read_text().replace('<!-- featured-work -->',public_block()+'<div class="spot">'+card(feature)+'</div><div class="moreworks"><a href="/works">事業別に実績を見る →</a><a href="/ai-research">AI研究を見る →</a></div>'))
 for key,(path,label) in groups.items():
     selected=[w for w in items if not key or w['group']==key]
     tabs=''
@@ -83,12 +88,16 @@ for key,(path,label) in groups.items():
     heading='AI Research' if key=='research' else 'Works'
     sub='制作実績' if not key else label
     desc={'':'事業別に、制作の背景と取り組みをご紹介します。','research':'AIに仕事を引き継ぐ方法や、人が使いやすい画面を試作しながら研究しています。','system':'使う人の動きに合わせて設計したサイトやアプリを紹介します。','automation':'日々の業務を見直し、手作業を減らす仕組みや使い方を伝える教材を作っています。','creative':'投稿の企画に役立つ分析から、映像編集や配信用の素材制作までをご紹介します。'}[key]
-    page(path,sub,desc,f'<h1>{heading}</h1><h2>{sub}</h2><p>{desc}</p><div class="filters" role="navigation" aria-label="事業別の制作実績">{tabs}</div><div class="portfolio">'+''.join(card(w) for w in selected)+'</div>')
+    published=public_block() if not key else ''
+    page(path,sub,desc,f'<h1>{heading}</h1><h2>{sub}</h2><p>{desc}</p>{published}<div class="filters" role="navigation" aria-label="事業別の制作実績">{tabs}</div><div class="portfolio">'+''.join(card(w) for w in selected)+'</div>')
 for w in items:
     path,label=groups[w['group']]
     titles=('研究の問い','試したこと','検証のポイント') if w['group']=='research' else ('背景と課題','制作したもの','使い方と工夫')
     story=''.join(f'<section><h2>{name}</h2><p>{esc(w[field])}</p></section>' for name,field in zip(titles,('challenge','approach','outcome')))
-    extra={'woof':'<a href="https://dogs.wegbahn.com/">woofを開く ↗</a>','corporate':'<a href="/#services">事業内容を見る →</a>'}.get(w['slug'],'')
-    page(link(w),w['title'],w['intro'],f"""<div class="storypage"><a href="{path}">← {label}</a><small>{esc(w['label'])}</small><h1>{esc(w['title'])}</h1><p>{esc(w['intro'])}</p>{player(w)}{story}{extra}<p><a href="{path}">{label}の一覧へ →</a></p></div>""")
+    action=service_link(w)
+    if w['slug']=='site-signal':
+        action+='<p class="service-note">ご自身が管理する公開サイトが対象です。公開情報による設定点検で、侵入テストや安全性の保証ではありません。</p>'
+    extra='<p><a href="/#services">事業内容を見る →</a></p>' if w['slug']=='corporate' else ''
+    page(link(w),w['title'],w['intro'],f"""<div class="storypage"><a href="{path}">← {label}</a><small>{esc(w['label'])}</small><h1>{esc(w['title'])}</h1><p>{esc(w['intro'])}</p>{action}{w['art']}{story}{extra}<p><a href="{path}">{label}の一覧へ →</a></p></div>""")
 if live:
     (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{origin}{path}</loc></url>' for path in ['/']+routes)+'</urlset>\n')
