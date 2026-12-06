@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
   assert ('https://wegbahn.com/assets/' if live else 'https://example.pages.dev/assets/') in s
   assert (out/'sitemap.xml').exists()==live and ('canonical' in s)==live
   archive=(out/'works.html').read_text()
-  assert archive.count('<article>')>=5 and 'AI研究' in archive and 'WegOne' in archive
+  assert archive.count('<article>')>=12 and 'AI研究' in archive and 'WegOne' in archive
   assert ('noindex' in archive)==(not live)
   if live: ElementTree.parse(out/'sitemap.xml')
   assert 'noindex' in (out/'contact.html').read_text() and (out/'404.html').exists()
@@ -35,6 +35,12 @@ with tempfile.TemporaryDirectory() as tmp:
    t.evaluate('document.fonts.ready')
    if os.getenv('SCREEN_DIR') and w in (390,1440): t.screenshot(path=str(Path(os.environ['SCREEN_DIR'])/f'{w}.png'))
    assert t.evaluate('document.documentElement.scrollWidth')==w
+   assert t.locator('#works article:visible').count()==3
+   t.goto('http://127.0.0.1:%s/works.html'%server.server_port)
+   assert t.locator('.portfolio article:visible').count()>=12
+   assert t.evaluate('document.documentElement.scrollWidth')==w
+   assert t.locator('a[href="/contact"]').count()==1
+   t.go_back()
    t.click('text=Clay');assert 'clay' in t.locator('.art .on').get_attribute('src')
    t.click('text=Silk');t.click('text=Wood')
    if w<=800:t.click('#menu')
