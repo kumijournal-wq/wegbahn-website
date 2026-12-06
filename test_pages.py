@@ -35,12 +35,21 @@ with tempfile.TemporaryDirectory() as tmp:
    t.evaluate('document.fonts.ready')
    if os.getenv('SCREEN_DIR') and w in (390,1440): t.screenshot(path=str(Path(os.environ['SCREEN_DIR'])/f'{w}.png'))
    assert t.evaluate('document.documentElement.scrollWidth')==w
-   assert t.locator('#works article:visible').count()==3
+   assert t.locator('#works article:visible').count()==1
    t.goto('http://127.0.0.1:%s/works.html'%server.server_port)
    assert t.locator('.portfolio article:visible').count()>=12
    assert t.evaluate('document.documentElement.scrollWidth')==w
-   assert t.locator('a[href="/contact"]').count()==1
-   t.go_back()
+   assert t.locator('a[href="/contact"]').count()>=1
+   assert t.locator('.filters a').count()==5
+   routes=t.locator('.filters a,.case-link').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
+   for route in routes:
+    t.goto('http://127.0.0.1:%s%s.html'%(server.server_port,route))
+    assert t.evaluate('document.documentElement.scrollWidth')==w,route
+    if route=='/ai-research':
+     assert t.locator('.case-link').count()>=2 and 'WegOne' in t.inner_text('main')
+    if route.startswith('/projects/'):
+     assert t.locator('.storypage section').count()==3
+   t.goto('http://127.0.0.1:%s/'%server.server_port)
    t.click('text=Clay');assert 'clay' in t.locator('.art .on').get_attribute('src')
    t.click('text=Silk');t.click('text=Wood')
    if w<=800:t.click('#menu')

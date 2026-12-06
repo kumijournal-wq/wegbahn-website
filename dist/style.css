@@ -86,7 +86,7 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 .portfolio img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:1.4rem}
 .portfolio h3{font:normal clamp(2rem,4vw,4rem)/1.2 Georgia;margin:.65rem 0}
 .portfolio p{max-width:36em;margin:1rem 0}
-.portfolio article>a:last-child,.allworks,.workback{text-decoration:underline;text-underline-offset:.4em}
+.allworks,.workback{text-decoration:underline;text-underline-offset:.4em}
 .portfolio small{letter-spacing:.04em}
 @media(max-width:740px){.portfolio{grid-template-columns:1fr;gap:3rem}}
 
@@ -94,7 +94,7 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 .workfigure.research{background:#191d29;color:#ddd6ff}
 .workfigure.signal{background:#153831;color:#d7f6ca;stroke-width:3}
 .workfigure.social{background:#eadccc;color:#834b30;stroke-width:9}
-#works .portfolio article:nth-child(n+4){display:none}
+
 @media(min-width:1000px){#works .portfolio{grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}#works .portfolio h3{font-size:clamp(1.5rem,2.6vw,3rem)}}
 
 .portfolio article{display:block;min-width:0;padding:0 0 2rem;border-bottom:1px solid var(--rule)}
@@ -102,3 +102,30 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 .portfolio article>a:last-child{margin:0;border:0}
 .portfolio article h3,#works .portfolio article h3{font:400 clamp(1.4rem,2.2vw,2rem)/1.55 var(--serif);letter-spacing:.025em;text-wrap:pretty}
 .portfolio article p{line-height:1.95}
+/* Works navigation and case studies */
+.wrap.catalogue{padding:2rem 0 4rem;max-width:1120px}
+.crumb,.moreworks,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:1rem 2rem}
+.crumb{justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:1rem;font-size:.92rem}
+.crumb:last-child{margin-top:4rem;border-top:1px solid var(--rule);border-bottom:0;padding:2rem 0}
+.catalogue>h1{font:normal clamp(3.2rem,8vw,7rem)/1.1 Georgia;letter-spacing:-.045em;margin:clamp(3rem,7vw,6rem) 0 1rem}
+.catalogue h2{font:400 clamp(1.3rem,2.2vw,1.8rem)/1.6 var(--serif);letter-spacing:.03em;margin-bottom:.6rem}
+.filters{margin:2.6rem 0 1rem;gap:.55rem}
+.filters a{border:1px solid #88857d;border-radius:2rem;font-size:.88rem;padding:.45rem 1rem}
+.filters span{margin-left:.4rem;font:italic 1rem Georgia}
+.filters a[aria-current],.filters a:hover{background:var(--ink);color:var(--paper)}
+.case-link b,.moreworks a,.storypage a,.crumb a:hover{text-decoration:underline;text-underline-offset:.36em;text-decoration-thickness:1px;font-weight:400}
+.case-link:hover b,.moreworks a:hover,.storypage a:hover{text-decoration-thickness:2px}
+.spot article{display:block;padding:0;border:0;margin:2.5rem 0}
+.spot .case-link{display:grid;grid-template-columns:1.15fr 1fr;gap:6%;align-items:center;border:0;margin:0;padding:0}
+.spot img,.storypage img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;filter:none;margin:0}
+.spot h3{font:400 clamp(2.8rem,5vw,5rem)/1.2 var(--serif);margin:.5rem 0 1rem}
+.spot p{margin-bottom:1.4rem}
+.moreworks{border-top:1px solid var(--rule);padding-top:1.5rem}
+.storypage{max-width:780px;margin:clamp(2rem,6vw,5rem) auto}
+.storypage small{margin-top:2.4rem}
+.storypage h1{font:400 clamp(1.95rem,4.4vw,3.6rem)/1.45 var(--serif);letter-spacing:.025em;margin:.7rem 0 1rem}
+.storypage>img,.storypage>svg{margin:2.4rem 0}
+.storypage section{padding:1.9rem 0;border-top:1px solid var(--rule)}
+.storypage p{line-height:2.15}
+.storypage>p:last-child{margin-top:2rem}
+@media(max-width:740px){.spot .case-link{display:block}.filters a{padding:.4rem .8rem}.crumb{gap:.6rem}.catalogue .portfolio{margin-top:2rem}}
