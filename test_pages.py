@@ -15,6 +15,9 @@ with tempfile.TemporaryDirectory() as tmp:
   assert ('noindex' in s)==(not live) and ('noindex' in (out/'_headers').read_text())==(not live)
   assert ('https://wegbahn.com/assets/' if live else 'https://example.pages.dev/assets/') in s
   assert (out/'sitemap.xml').exists()==live and ('canonical' in s)==live
+  archive=(out/'works.html').read_text()
+  assert archive.count('<article>')>=5 and 'AI研究' in archive and 'WegOne' in archive
+  assert ('noindex' in archive)==(not live)
   if live: ElementTree.parse(out/'sitemap.xml')
   assert 'noindex' in (out/'contact.html').read_text() and (out/'404.html').exists()
  class Quiet(http.server.SimpleHTTPRequestHandler):

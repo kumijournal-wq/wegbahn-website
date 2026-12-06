@@ -89,3 +89,10 @@ nav a,.controls button{text-shadow:0 1px 5px #000,0 0 12px #000}
 .portfolio article>a:last-child,.allworks,.workback{text-decoration:underline;text-underline-offset:.4em}
 .portfolio small{letter-spacing:.04em}
 @media(max-width:740px){.portfolio{grid-template-columns:1fr;gap:3rem}}
+
+.workfigure{display:block;width:100%;height:auto;margin-bottom:1.4rem}
+.workfigure.research{background:#191d29;color:#ddd6ff}
+.workfigure.signal{background:#153831;color:#d7f6ca;stroke-width:3}
+.workfigure.social{background:#eadccc;color:#834b30;stroke-width:9}
+#works .portfolio article:nth-child(n+4){display:none}
+@media(min-width:1000px){#works .portfolio{grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}#works .portfolio h3{font-size:clamp(1.5rem,2.6vw,3rem)}}
