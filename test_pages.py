@@ -15,6 +15,9 @@ with tempfile.TemporaryDirectory() as tmp:
   assert ('noindex' in s)==(not live) and ('noindex' in (out/'_headers').read_text())==(not live)
   assert ('https://wegbahn.com/assets/' if live else 'https://example.pages.dev/assets/') in s
   assert (out/'sitemap.xml').exists()==live and ('canonical' in s)==live
+  inhouse=(out/'inhouse/index.html').read_text()
+  assert 'href="/inhouse/"' in s and ('noindex' in inhouse)==(not live)
+  if live: assert 'https://wegbahn.com/inhouse/' in (out/'sitemap.xml').read_text()
   archive=(out/'works.html').read_text()
   assert archive.count('<article>')>=12 and 'AI研究' in archive and 'WegOne' in archive
   assert ('noindex' in archive)==(not live)
@@ -49,6 +52,12 @@ with tempfile.TemporaryDirectory() as tmp:
    if os.getenv('SCREEN_DIR') and w in (390,1440): t.screenshot(path=str(Path(os.environ['SCREEN_DIR'])/f'{w}.png'))
    assert t.evaluate('document.documentElement.scrollWidth')==w
    assert t.locator('#works article:visible').count()==1
+   t.click('#services a[href="/inhouse/"]')
+   t.wait_for_load_state('load')
+   t.evaluate('document.fonts.ready')
+   assert '自社の力に。' in t.inner_text('h1')
+   t.click('[data-plan="20"]')
+   assert t.input_value('#plan')=='20', (w,t.url,errors)
    t.goto('http://127.0.0.1:%s/works.html'%server.server_port)
    assert t.locator('.portfolio article:visible').count()>=12
    assert t.evaluate('document.documentElement.scrollWidth')==w

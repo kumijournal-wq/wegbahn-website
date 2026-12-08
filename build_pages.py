@@ -13,6 +13,11 @@ files = """index.html contact.html main.js contact.js style.css numerals.css con
 files += ['assets/'+x for x in """woof.webp clay.webp development.webp hands.webp icon.svg logo-320.png
 logo-header-white.png noto-serif-jp-500.woff2 noto-serif-jp-OFL.txt service-creative-poster.webp
 service-transformation-poster.webp silk.webp wood.webp""".split()]
+files += [
+    'inhouse/index.html', 'inhouse/style.css', 'inhouse/main.js', 'inhouse/inquiry.js',
+    'inhouse/assets/coaching.webp', 'inhouse/assets/interview.webp', 'inhouse/assets/review.webp',
+    'inhouse/assets/wegbahn-logo.png', 'inhouse/assets/inhouse.woff2', 'inhouse/assets/inhouse-OFL.txt',
+]
 import json,re
 from html import escape as esc
 groups={'':('/works','すべて'),'system':('/works-system','システム・アプリ開発'),'automation':('/works-automation','業務改善・AI導入支援'),'creative':('/works-creative','SNS運用・集客支援'),'research':('/ai-research','AI研究')}
@@ -24,9 +29,13 @@ assert len(routes)==len(set(routes))
 allowed=set(files+[r[1:]+'.html' for r in routes]+['404.html','_headers','robots.txt']+(['sitemap.xml'] if live else []))
 if out.is_symlink() or any(p.is_symlink() or (p.is_file() and p.relative_to(out).as_posix() not in allowed) for p in out.rglob('*')):
     raise ValueError('Use a clean pages-out directory')
-(out/'assets').mkdir(parents=True,exist_ok=True)
 for f in files:
+    (out/f).parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(src/f,out/f)
+inhouse = out/'inhouse/index.html'
+inhouse_meta = ('<link rel="canonical" href="https://wegbahn.com/inhouse/">' if live
+                else '<meta name="robots" content="noindex,nofollow">')
+inhouse.write_text(inhouse.read_text().replace('</head>', inhouse_meta + '</head>'))
 home=out/'index.html'
 s=home.read_text()
 old=s.split('property="og:image" content="',1)[1].split('"',1)[0]
@@ -100,4 +109,4 @@ for w in items:
     extra='<p><a href="/#services">事業内容を見る →</a></p>' if w['slug']=='corporate' else ''
     page(link(w),w['title'],w['intro'],f"""<div class="storypage"><a href="{path}">← {label}</a><small>{esc(w['label'])}</small><h1>{esc(w['title'])}</h1><p>{esc(w['intro'])}</p>{action}{w['art']}{story}{extra}<p><a href="{path}">{label}の一覧へ →</a></p></div>""")
 if live:
-    (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{origin}{path}</loc></url>' for path in ['/']+routes)+'</urlset>\n')
+    (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{origin}{path}</loc></url>' for path in ['/', '/inhouse/']+routes)+'</urlset>\n')
