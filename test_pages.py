@@ -82,8 +82,11 @@ with tempfile.TemporaryDirectory() as tmp:
    t.click('text=Clay');assert 'clay' in t.locator('.art .on').get_attribute('src')
    t.click('text=Silk');t.click('text=Wood')
    if w<=800:t.click('#menu')
-   t.click('nav a[href="#services"]');t.locator('summary').first.click()
-   t.locator('details[open] a').first.click()
+   t.click('nav a[href="#services"]')
+   assert not t.locator('#services details').count()
+   links=t.locator('#services a[href="contact.html"]')
+   assert links.count()==3 and all(a.is_visible() for a in links.all())
+   links.first.click()
    t.fill('#message','15分の相談')
    assert t.evaluate('document.documentElement.scrollWidth')==w
    t.fill('#person','テスト');t.fill('#email','test@example.org');t.select_option('#topic',index=1);t.check('[type=checkbox]');t.click('form button');assert '15' in t.input_value('#draft');t.click('#edit')
